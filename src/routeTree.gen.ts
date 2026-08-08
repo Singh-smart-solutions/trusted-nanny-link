@@ -9,13 +9,36 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as MyBookingsRouteImport } from './routes/my-bookings'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AgencyRouteImport } from './routes/agency'
+import { Route as AgencyAdminRouteImport } from './routes/agency-admin'
+import { Route as AgencyPortalRouteImport } from './routes/agency-portal'
+import { Route as MyBookingsRouteImport } from './routes/my-bookings'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgencyRoute = AgencyRouteImport.update({
+  id: '/agency',
+  path: '/agency',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgencyAdminRoute = AgencyAdminRouteImport.update({
+  id: '/agency-admin',
+  path: '/agency-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgencyPortalRoute = AgencyPortalRouteImport.update({
+  id: '/agency-portal',
+  path: '/agency-portal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyBookingsRoute = MyBookingsRouteImport.update({
@@ -23,49 +46,103 @@ const MyBookingsRoute = MyBookingsRouteImport.update({
   path: '/my-bookings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/agency': typeof AgencyRoute
+  '/agency-admin': typeof AgencyAdminRoute
+  '/agency-portal': typeof AgencyPortalRoute
   '/my-bookings': typeof MyBookingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/agency': typeof AgencyRoute
+  '/agency-admin': typeof AgencyAdminRoute
+  '/agency-portal': typeof AgencyPortalRoute
   '/my-bookings': typeof MyBookingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/agency': typeof AgencyRoute
+  '/agency-admin': typeof AgencyAdminRoute
+  '/agency-portal': typeof AgencyPortalRoute
   '/my-bookings': typeof MyBookingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/my-bookings'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/agency'
+    | '/agency-admin'
+    | '/agency-portal'
+    | '/my-bookings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/my-bookings'
-  id: '__root__' | '/' | '/admin' | '/my-bookings'
+  to:
+    | '/'
+    | '/admin'
+    | '/agency'
+    | '/agency-admin'
+    | '/agency-portal'
+    | '/my-bookings'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/agency'
+    | '/agency-admin'
+    | '/agency-portal'
+    | '/my-bookings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AgencyRoute: typeof AgencyRoute
+  AgencyAdminRoute: typeof AgencyAdminRoute
+  AgencyPortalRoute: typeof AgencyPortalRoute
   MyBookingsRoute: typeof MyBookingsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agency': {
+      id: '/agency'
+      path: '/agency'
+      fullPath: '/agency'
+      preLoaderRoute: typeof AgencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agency-admin': {
+      id: '/agency-admin'
+      path: '/agency-admin'
+      fullPath: '/agency-admin'
+      preLoaderRoute: typeof AgencyAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agency-portal': {
+      id: '/agency-portal'
+      path: '/agency-portal'
+      fullPath: '/agency-portal'
+      preLoaderRoute: typeof AgencyPortalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-bookings': {
@@ -75,21 +152,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyBookingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AgencyRoute: AgencyRoute,
+  AgencyAdminRoute: AgencyAdminRoute,
+  AgencyPortalRoute: AgencyPortalRoute,
   MyBookingsRoute: MyBookingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
