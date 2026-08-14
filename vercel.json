@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "email-assets": false
+    }
+  }
+}
