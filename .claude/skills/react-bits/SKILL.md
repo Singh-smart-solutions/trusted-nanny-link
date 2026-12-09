@@ -21,7 +21,28 @@ npx shadcn@latest add @react-bits/<Name>-TS-TW
 - The CLI writes files to `src/components/<Name>/<Name>.tsx` (per the `components` alias) and installs the npm dependencies it lists (often `gsap`, `@gsap/react`, `motion`, `three`, `ogl`, `matter-js`).
 - The repo has both `package-lock.json` and `bun.lock`; after the CLI runs, make sure both lockfiles stay in sync (run `bun install` too if the CLI used npm), since Lovable builds from them.
 
+### In a restricted-network cloud session
+
+Seen in practice when ui.shadcn.com is not reachable:
+- The `@react-bits/...` namespace fails (the CLI looks it up on ui.shadcn.com).
+- Even with direct URLs, the CLI installs the npm dependencies, then fails fetching `ui.shadcn.com/r/colors/<base>.json` **before writing the component files**.
+
+What works: run the CLI with direct URLs once to add the dependencies (or add them yourself with `bun add`), then write each file from the registry JSON:
+
+```bash
+curl -sS https://reactbits.dev/r/<Name>-TS-TW.json -o /tmp/<Name>.json
+python3 -c "import json,os,sys; j=json.load(open(sys.argv[1])); [ (os.makedirs(os.path.dirname('src/components/'+f['path']),exist_ok=True), open('src/components/'+f['path'],'w').write(f['content'])) for f in j['files'] ]" /tmp/<Name>.json
+```
+
+Then `git diff package.json` to check what changed, and keep the lockfile the repo uses (`bun.lock` here) in sync.
+
 By hand (if the CLI cannot run): open the component's page on reactbits.dev, Code tab, choose TS + Tailwind, copy the files and install the listed dependencies. The raw registry item at `https://reactbits.dev/r/<Name>-TS-TW.json` holds the file contents and dependency list.
+
+## After installing
+
+- The vendored code is written for loose TypeScript settings. In projects with `exactOptionalPropertyTypes` / `noUncheckedIndexedAccess` it shows `tsc` errors even though `vite build` passes. Leave upstream files as they are rather than rewriting them.
+- Components whose root is a `<p>` (BlurText, for example) can't go inside an `<h1>`: put a visually hidden `<h1>` next to an `aria-hidden` animated version.
+- Look at the result in a real browser (Playwright screenshot) before calling it done.
 
 ## Use it
 
